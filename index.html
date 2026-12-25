@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 台灣綜合所得稅計算機（115年度新制）＋ETF 股利 8.5% 抵減／28% 分開計稅比較</title>
+  <meta name="description" content="依財政部公告 115 年度（2026 所得／2027 年 5 月報稅）最新免稅額 10.1 萬、標準扣除額 13.6 萬、薪資特扣 22.7 萬、基本生活費 22 萬與 5%–40% 新級距，自動比較股利 8.5% 合併退稅 vs 28% 分開計稅，並內建 18 萬房租特別扣除額（含 20% 與 28% 排富）與勞退自提 6% 節稅試算。100% 純本機零上傳。" />
+  <link rel="canonical" href="https://wei1212wei.github.io/tw-income-tax-calc/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="2027 台灣綜所稅＆ETF 股利 8.5%／28% 省稅比較計算機（115 年度新制）" />
+  <meta property="og:description" content="100% 純瀏覽器本機運算零上傳：財政部 115 年度最新級距、免稅額 10.1 萬、18 萬租金排富檢核、納保法基本生活費差額與股利二擇一退稅試算。" />
+  <meta property="og:url" content="https://wei1212wei.github.io/tw-income-tax-calc/" />
+  <style>
+    :root {
+      --bg:#0b1120; --panel:#0f172a; --card:#111c30; --border:#1e293b;
+      --ink:#f1f5f9; --muted:#94a3b8; --teal:#14b8a6; --amber:#fbbf24;
+      --ok:#34d399; --danger:#f87171;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft JhengHei","Noto Sans TC",sans-serif; background:var(--bg); color:var(--ink); line-height:1.6; }
+    .topbar { background:#020617; border-bottom:1px solid #1e293b; padding:10px 16px; font-size:13px; }
+    .topbar-inner { max-width:1240px; margin:0 auto; display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 16px; align-items:center; }
+    .topbar a { color:#cbd5e1; text-decoration:none; font-weight:600; margin-right:12px; }
+    .topbar a:hover, .topbar a.active { color:#5eead4; }
+    .wrap { max-width:1240px; margin:0 auto; padding:24px 16px 64px; }
+    .badge { display:inline-block; background:#134e4a; color:#5eead4; border:1px solid #0f766e; font-size:12px; font-weight:700; padding:3px 10px; border-radius:999px; margin-bottom:10px; }
+    h1 { margin:0 0 8px; font-size:clamp(22px,3.3vw,32px); letter-spacing:-0.01em; }
+    .sub { margin:0 0 20px; color:var(--muted); max-width:880px; font-size:14.5px; }
+    .grid { display:grid; grid-template-columns:460px 1fr; gap:20px; align-items:start; }
+    @media (max-width:960px) { .grid { grid-template-columns:1fr; } }
+    .panel { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; margin-bottom:16px; }
+    .panel h2 { margin:0 0 12px; font-size:16px; color:#e2e8f0; }
+    .row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    @media (max-width:520px) { .row2 { grid-template-columns:1fr; } }
+    label { display:block; font-size:12.5px; font-weight:700; color:#cbd5e1; margin-bottom:5px; }
+    .field { margin-bottom:12px; }
+    input[type="number"], select {
+      width:100%; background:#020617; color:var(--ink); border:1px solid #334155;
+      border-radius:8px; padding:9px 10px; font-size:14px; font-family:inherit;
+    }
+    .hint { font-size:12px; color:var(--muted); margin-top:4px; }
+    .check-row { display:flex; align-items:center; gap:8px; font-size:13px; color:#cbd5e1; margin:8px 0 12px; }
+    .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:12px; margin-bottom:14px; }
+    .kpi { background:#020617; border:1px solid #1e293b; border-radius:12px; padding:14px; }
+    .kpi.highlight { border-color:#14b8a6; background:linear-gradient(180deg,#082f49 0%,#020617 100%); }
+    .kpi-l { font-size:12px; color:var(--muted); font-weight:700; }
+    .kpi-v { font-size:24px; font-weight:800; color:#f8fafc; margin:4px 0 2px; font-variant-numeric:tabular-nums; }
+    .kpi-v.teal { color:#5eead4; } .kpi-v.ok { color:#34d399; } .kpi-v.amber { color:#fbbf24; }
+    .kpi-s { font-size:12px; color:var(--muted); }
+    .pk-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px; }
+    @media (max-width:600px) { .pk-grid { grid-template-columns:1fr; } }
+    .pk-card { background:#020617; border:1.5px solid #1e293b; border-radius:12px; padding:14px; }
+    .pk-card.winner { border-color:#34d399; background:rgba(16,185,129,0.08); }
+    .pk-title { font-size:13.5px; font-weight:800; color:#e2e8f0; display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
+    .win-badge { background:#065f46; color:#a7f3d0; font-size:11px; padding:2px 8px; border-radius:999px; }
+    .pk-amt { font-size:22px; font-weight:800; margin:4px 0; font-variant-numeric:tabular-nums; }
+    .pk-meta { font-size:12.5px; color:var(--muted); }
+    table.detail { width:100%; border-collapse:collapse; font-size:13.5px; }
+    table.detail td { padding:8px; border-bottom:1px solid #1e293b; }
+    table.detail td.num { text-align:right; font-variant-numeric:tabular-nums; font-weight:600; }
+    table.detail tr.total td { font-weight:800; color:#5eead4; border-top:2px solid #334155; border-bottom:none; font-size:14.5px; }
+    .tip-box { background:rgba(52,211,153,0.1); border:1px solid rgba(52,211,153,0.35); color:#a7f3d0; border-radius:10px; padding:10px 13px; font-size:13px; margin-bottom:14px; }
+    .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+    .btn { background:#1e293b; color:#e2e8f0; border:1px solid #334155; border-radius:8px; padding:9px 14px; font-size:13px; font-weight:700; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:6px; }
+    .btn:hover { background:#334155; }
+    .btn-primary { background:#0f766e; border-color:#14b8a6; color:#f0fdfa; }
+    .btn-amber { background:#d97706; border-color:#f59e0b; color:#0f172a; }
+    .toast { font-size:12.5px; color:#5eead4; min-height:18px; margin-top:6px; }
+    .cta-box { background:linear-gradient(135deg,#0f172a 0%,#13313b 100%); border:1px solid #fbbf24; border-radius:14px; padding:18px 20px; margin-top:20px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px; }
+    .cta-box h3 { margin:0 0 4px; font-size:16px; color:#fde68a; }
+    .cta-box p { margin:0; font-size:13.5px; color:#e2e8f0; max-width:740px; }
+    footer { margin-top:32px; padding-top:16px; border-top:1px solid var(--border); font-size:12.5px; color:var(--muted); display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    footer a { color:#94a3b8; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <strong>台灣上班族本機免費工具箱 · 27 款零上傳工具</strong>
+      <nav>
+        <a href="https://wei1212wei.github.io/?lang=zh">🏠 全部 27 款工具</a>
+        <a href="https://wei1212wei.github.io/tw-income-tax-calc/" class="active">🧾 綜所稅＆股利</a>
+        <a href="https://wei1212wei.github.io/tw-severance-calc/">📋 資遣費＆失業給付</a>
+        <a href="https://wei1212wei.github.io/tw-year-end-calc/">🧧 年終與特休</a>
+        <a href="https://wei1212wei.github.io/tw-salary-calc/">💵 薪資＆加班費</a>
+        <a href="https://wei1212wei.github.io/tw-rent-electricity-calc/">⚡ 租屋電費＆省稅</a>
+      </nav>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="badge">財政部 115 年度新制（2026 所得／2027 年 5 月申報）· 100% 純本機零上傳</div>
+    <h1>2027 台灣綜合所得稅＆ETF 股利 8.5%／28% 省稅比較計算機</h1>
+    <p class="sub">套用財政部最新 115 年度全面調高門檻（免稅額 10.1 萬、標扣 13.6 萬、薪資特扣 22.7 萬、基本生活費 22 萬與 61 萬起跳新級距），自動 PK 股利「合併 8.5% 抵稅／退稅」與「28% 分開計稅」，並同步判定 18 萬房租特別扣除額排富條件。</p>
+
+    <div class="grid">
+      <!-- LEFT: INPUTS -->
+      <div class="panel">
+        <h2>1. 全年所得與申報身分</h2>
+        <div class="row2">
+          <div class="field">
+            <label for="filingStatus">申報身分</label>
+            <select id="filingStatus">
+              <option value="single">單身（標扣 NT$136,000）</option>
+              <option value="married">夫妻合併（標扣 NT$272,000）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="salarySelf">本人全年薪資所得（元）</label>
+            <input type="number" id="salarySelf" value="850000" min="0" step="10000" />
+          </div>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label for="salarySpouse">配偶全年薪資（合併填寫）</label>
+            <input type="number" id="salarySpouse" value="0" min="0" step="10000" />
+          </div>
+          <div class="field">
+            <label for="dividendIncome">全年台股／ETF 股利所得（元）</label>
+            <input type="number" id="dividendIncome" value="120000" min="0" step="10000" />
+          </div>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label for="freelanceNetIncome">接案／執行業務淨所得（選填）</label>
+            <input type="number" id="freelanceNetIncome" value="0" min="0" step="10000" />
+          </div>
+          <div class="field">
+            <label for="pensionSelfContrib">年度勞退自提 6% 總額（選填）</label>
+            <input type="number" id="pensionSelfContrib" value="36000" min="0" step="3000" />
+            <div class="hint">自提金額依法不計入課稅薪資總額</div>
+          </div>
+        </div>
+
+        <h2 style="margin-top:16px;">2. 扶養人數與扣除額</h2>
+        <div class="row2">
+          <div class="field">
+            <label for="generalDependents">一般扶養親屬人數（10.1 萬/人）</label>
+            <input type="number" id="generalDependents" value="0" min="0" max="15" />
+          </div>
+          <div class="field">
+            <label for="seniorDependents">70 歲以上直系尊親屬（15.15 萬/人）</label>
+            <input type="number" id="seniorDependents" value="0" min="0" max="10" />
+          </div>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label for="annualRentPaid">全年實際支付房租（上限 18 萬）</label>
+            <input type="number" id="annualRentPaid" value="144000" min="0" step="6000" />
+            <div class="hint">自動檢核 20% 級距與 28% 分開計稅排富</div>
+          </div>
+          <div class="field">
+            <label for="itemizedDeduction">列舉扣除額合計（選填，高於標扣自動採用）</label>
+            <input type="number" id="itemizedDeduction" value="0" min="0" step="5000" />
+          </div>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label for="disabilityCount">身心障礙人數（22.7 萬/人）</label>
+            <input type="number" id="disabilityCount" value="0" min="0" max="10" />
+          </div>
+          <div class="field">
+            <label for="otherSpecial">其他特扣（幼兒學前／長照／教育）</label>
+            <input type="number" id="otherSpecial" value="0" min="0" step="10000" />
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: LIVE RESULTS -->
+      <div>
+        <div class="kpis">
+          <div class="kpi highlight">
+            <div class="kpi-l" id="kpiPayableLabel">最佳方案預估應納稅額</div>
+            <div class="kpi-v teal" id="kpiPayable">NT$0</div>
+            <div class="kpi-s" id="kpiEffRate">實質稅率 0%</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-l">綜合所得淨額</div>
+            <div class="kpi-v" id="kpiNetIncome">NT$0</div>
+            <div class="kpi-s" id="kpiBracket">適用級距 5%</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-l">選對股利方案現省</div>
+            <div class="kpi-v ok" id="kpiDivSave">NT$0</div>
+            <div class="kpi-s" id="kpiPensionSave">勞退自提額外省 NT$0</div>
+          </div>
+        </div>
+
+        <div class="pk-grid">
+          <div class="pk-card" id="cardCombined">
+            <div class="pk-title"><span>方案 A：股利合併計稅（8.5% 抵減）</span><span class="win-badge" id="winA" style="display:none;">🏆 較划算</span></div>
+            <div class="pk-amt" id="amtCombined">NT$0</div>
+            <div class="pk-meta" id="metaCombined"></div>
+          </div>
+          <div class="pk-card" id="cardSeparate">
+            <div class="pk-title"><span>方案 B：股利 28% 分開計稅</span><span class="win-badge" id="winB" style="display:none;">🏆 較划算</span></div>
+            <div class="pk-amt" id="amtSeparate">NT$0</div>
+            <div class="pk-meta" id="metaSeparate"></div>
+          </div>
+        </div>
+
+        <div class="tip-box" id="tipBanner"></div>
+
+        <div class="panel">
+          <h2>最佳方案詳細計算明細（115 年度新制）</h2>
+          <table class="detail">
+            <tbody id="detailBody"></tbody>
+          </table>
+          <div class="actions">
+            <button type="button" class="btn btn-primary" id="copySummaryBtn">📋 複製報稅試算摘要</button>
+          </div>
+          <div class="toast" id="toastMsg"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cta-box">
+      <div>
+        <h3>把 2027 年終獎金、轉職談薪、報稅預留與存錢計畫整理成一份自動試算表</h3>
+        <p>帶走 <strong>2027 台灣上班族年終／轉職談薪／年度存錢全套實戰包</strong>：3 分頁公式 Excel（年終扣繳／Offer 比較／12 個月存錢與稅金預留表）、離職交接＆談薪 Word 範本、18 套職場話術與離線計算機 — <strong>折扣後只要 $3.75（約 NT$124，原價 $5，自動套用 75 折碼 <code>LAUNCH25</code>）</strong>。</p>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a class="btn btn-amber" href="https://weiwave3.gumroad.com/l/tw-2027-career-reset/LAUNCH25" target="_blank" rel="noopener">查看 2027 實戰包 ($3.75) →</a>
+        <a class="btn" href="https://weiwave3.gumroad.com/l/tw-freelance-kit/LAUNCH25" target="_blank" rel="noopener">接案族合約 Excel 包 ($4.50)</a>
+      </div>
+    </div>
+
+    <footer>
+      <div>MIT 開源・100% 純本機運算零上傳（依財政部公告 115 年度標準試算，實際申報請以國稅局核定為準）· <a href="https://github.com/wei1212wei/tw-income-tax-calc" target="_blank" rel="noopener">GitHub 原始碼</a></div>
+      <div>
+        台灣免費工具：
+        <a href="https://wei1212wei.github.io/tw-severance-calc/">資遣費＆失業給付</a> ·
+        <a href="https://wei1212wei.github.io/tw-year-end-calc/">年終與特休</a> ·
+        <a href="https://wei1212wei.github.io/tw-salary-calc/">實領薪資＆加班費</a> ·
+        <a href="https://wei1212wei.github.io/tw-rent-electricity-calc/">租屋電費＆18萬省稅</a>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module">
+    import { calculateTaiwanIncomeTax, buildTaxSummaryText } from './tax.js';
+
+    const $ = (id) => document.getElementById(id);
+    const fmt = (n) => `NT$${Math.round(n || 0).toLocaleString('zh-TW')}`;
+    let lastRes = null;
+
+    function fmtPayable(n) {
+      if (n < 0) return `可退稅 ${fmt(Math.abs(n))}`;
+      return fmt(n);
+    }
+
+    function update() {
+      const isMarried = $('filingStatus').value === 'married';
+      $('salarySpouse').disabled = !isMarried;
+      if (!isMarried) $('salarySpouse').value = 0;
+
+      const res = calculateTaiwanIncomeTax({
+        isMarried,
+        salarySelf: $('salarySelf').value,
+        salarySpouse: $('salarySpouse').value,
+        dividendIncome: $('dividendIncome').value,
+        freelanceNetIncome: $('freelanceNetIncome').value,
+        pensionSelfContrib: $('pensionSelfContrib').value,
+        generalDependents: $('generalDependents').value,
+        seniorDependents: $('seniorDependents').value,
+        annualRentPaid: $('annualRentPaid').value,
+        itemizedDeduction: $('itemizedDeduction').value,
+        disabilityCount: $('disabilityCount').value,
+        otherSpecialForBasicLiving: $('otherSpecial').value,
+      });
+      lastRes = res;
+      const b = res.best;
+
+      $('kpiPayableLabel').textContent = b.finalTaxPayable < 0 ? '🎉 最佳方案預估可退稅' : '最佳方案預估應納稅額';
+      const kpiEl = $('kpiPayable');
+      kpiEl.textContent = b.finalTaxPayable < 0 ? fmt(Math.abs(b.finalTaxPayable)) : fmt(b.finalTaxPayable);
+      kpiEl.className = 'kpi-v ' + (b.finalTaxPayable < 0 ? 'ok' : 'teal');
+      $('kpiEffRate').textContent = `實質稅率 ${b.effectiveRatePct.toFixed(2)}%`;
+
+      $('kpiNetIncome').textContent = fmt(b.netIncome);
+      $('kpiBracket').textContent = `適用累進稅率 ${b.marginalRatePct}%`;
+      $('kpiDivSave').textContent = fmt(res.dividendStrategySavings);
+      $('kpiPensionSave').textContent = `勞退自提節稅：${fmt(res.pensionTaxSavings)}`;
+
+      const c = res.combined;
+      const s = res.separate28;
+      $('amtCombined').textContent = fmtPayable(c.finalTaxPayable);
+      $('metaCombined').textContent = `累進稅 ${fmt(c.progressiveTax)} － 8.5% 抵減 ${fmt(c.dividendCredit)}（級距 ${c.marginalRatePct}%）`;
+      $('amtSeparate').textContent = fmtPayable(s.finalTaxPayable);
+      $('metaSeparate').textContent = `非股利累進稅 ${fmt(s.progressiveTax)} ＋ 28% 股利稅 ${fmt(s.separateDividendTax)}`;
+
+      $('cardCombined').classList.toggle('winner', res.recommendedMode === 'combined');
+      $('cardSeparate').classList.toggle('winner', res.recommendedMode === 'separate28');
+      $('winA').style.display = res.recommendedMode === 'combined' ? 'inline-block' : 'none';
+      $('winB').style.display = res.recommendedMode === 'separate28' ? 'inline-block' : 'none';
+
+      const tip = $('tipBanner');
+      if (b.finalTaxPayable < 0) {
+        tip.textContent = `🎉 存股退稅小確幸！你的股利 8.5% 可抵減稅額（${fmt(c.dividendCredit)}）超過應納稅額，明年 5 月報稅反而可向國稅局申請退稅 ${fmt(Math.abs(b.finalTaxPayable))}！（115 年度單身無租屋免繳稅門檻為 ${fmt(res.taxFreeThresholdSingle)}，含 18 萬租屋最高 ${fmt(res.taxFreeThresholdSingleWithRent)}）`;
+      } else if (res.recommendedMode === 'separate28') {
+        tip.textContent = `💡 高所得節稅建議：改選「股利 28% 分開計稅」比合併計稅多省 ${fmt(res.dividendStrategySavings)}！注意選 28% 分開計稅依規定不適用 18 萬租金特別扣除額。`;
+      } else {
+        tip.textContent = `💡 115 年度免稅門檻全面調高：單身免繳稅門檻 ${fmt(res.taxFreeThresholdSingle)}（租屋族最高 ${fmt(res.taxFreeThresholdSingleWithRent)}）。${b.rentExcludedReason ? '⚠️ ' + b.rentExcludedReason + '。' : '目前選「股利合併 8.5% 抵減」最划算！'}`;
+      }
+
+      const rows = [
+        ['家戶總所得（扣除勞退自提後）', fmt(b.totalHouseholdIncome)],
+        ['免稅額合計（一般 10.1 萬／70 歲以上 15.15 萬）', `-${fmt(b.exemptionTotal)}`],
+        [`一般扣除額（採用${b.usedItemized ? '列舉扣除' : '標準扣除'}）`, `-${fmt(b.generalDeduction)}`],
+        ['薪資所得特別扣除額（上限 22.7 萬/人）', `-${fmt(b.salaryDeductionTotal)}`],
+        [`房屋租金特別扣除額（上限 18 萬）${b.rentExcludedReason ? ' — ' + b.rentExcludedReason : ''}`, `-${fmt(b.rentDeduction)}`],
+        [`納保法基本生活費差額（${b.householdCount} 人 × 22 萬 = ${fmt(b.basicLivingTotal)}）`, `-${fmt(b.basicLivingDiff)}`],
+        ['身心障礙與其他特別扣除額', `-${fmt(b.disabilityTotal + Number($('otherSpecial').value || 0))}`],
+        ['綜合所得淨額', fmt(b.netIncome)],
+        [`累進應納稅額（${b.marginalRatePct}% 級距）`, fmt(b.progressiveTax)],
+        res.recommendedMode === 'combined'
+          ? ['股利 8.5% 可抵減稅額（每戶上限 8 萬）', `-${fmt(b.dividendCredit)}`] 
+          : ['股利 28% 分開計稅應納稅額', `+${fmt(b.separateDividendTax)}`],
+      ];
+
+      $('detailBody').innerHTML = rows.map(([k, v]) => `<tr><td>${k}</td><td class="num">${v}</td></tr>`).join('')
+        + `<tr class="total"><td>${b.finalTaxPayable < 0 ? '預估可退稅金額' : '預估最終應納稅額'}</td><td class="num">${fmtPayable(b.finalTaxPayable)}</td></tr>`;
+    }
+
+    ['filingStatus', 'salarySelf', 'salarySpouse', 'dividendIncome', 'freelanceNetIncome', 'pensionSelfContrib',
+      'generalDependents', 'seniorDependents', 'annualRentPaid', 'itemizedDeduction', 'disabilityCount', 'otherSpecial']
+      .forEach((id) => {
+        $(id).addEventListener('input', update);
+        $(id).addEventListener('change', update);
+      });
+
+    $('copySummaryBtn').addEventListener('click', async () => {
+      if (!lastRes) return;
+      await navigator.clipboard.writeText(buildTaxSummaryText(lastRes));
+      const t = $('toastMsg');
+      t.textContent = '已複製報稅試算摘要！';
+      setTimeout(() => { t.textContent = ''; }, 2800);
+    });
+
+    update();
+  </script>
+</body>
+</html>
