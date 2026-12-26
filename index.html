@@ -10,6 +10,44 @@
   <meta property="og:title" content="2027 台灣綜所稅＆ETF 股利 8.5%／28% 省稅比較計算機（115 年度新制）" />
   <meta property="og:description" content="100% 純瀏覽器本機運算零上傳：財政部 115 年度最新級距、免稅額 10.1 萬、18 萬租金排富檢核、納保法基本生活費差額與股利二擇一退稅試算。" />
   <meta property="og:url" content="https://wei1212wei.github.io/tw-income-tax-calc/" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "2027 台灣綜合所得稅計算機（115年度新制）＋ETF 股利 8.5%／28% 比較",
+        "url": "https://wei1212wei.github.io/tw-income-tax-calc/",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "Any",
+        "inLanguage": "zh-TW",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TWD" },
+        "description": "依財政部公告 115 年度（2027 年 5 月報稅）免稅額 10.1 萬、標扣 13.6 萬、薪資特扣 22.7 萬、基本生活費 22 萬與新級距，純本機自動比較股利合併 8.5% 抵減退稅 vs 28% 分開計稅與 18 萬房租特別扣除額排富。"
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "115 年度（2027 年 5 月申報）台灣綜所稅免稅額與標準扣除額是多少？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "依財政部公告，115 年度每人免稅額為 10.1 萬元（年滿 70 歲為 15.15 萬元），單身標準扣除額為 13.6 萬元（夫妻合併 27.2 萬元），薪資所得特別扣除額為 22.7 萬元，每人基本生活費為 22 萬元。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "ETF 股利報稅該選合併計稅 8.5% 抵減還是 28% 分開計稅？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "通常適用 5%–20% 稅率者選合併計稅並享 8.5% 抵減（每戶上限 8 萬元）最划算，5% 級距甚至可領退稅；高所得（30%–40% 級距）則常以 28% 分開計稅較省稅，但選 28% 分開計稅會觸發 18 萬房屋租金特別扣除額的排富條款。"
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
   <style>
     :root {
       --bg:#0b1120; --panel:#0f172a; --card:#111c30; --border:#1e293b;
@@ -318,7 +356,7 @@
         ['綜合所得淨額', fmt(b.netIncome)],
         [`累進應納稅額（${b.marginalRatePct}% 級距）`, fmt(b.progressiveTax)],
         res.recommendedMode === 'combined'
-          ? ['股利 8.5% 可抵減稅額（每戶上限 8 萬）', `-${fmt(b.dividendCredit)}`] 
+          ? ['股利 8.5% 可抵減稅額（每戶上限 8 萬）', `-${fmt(b.dividendCredit)}`]
           : ['股利 28% 分開計稅應納稅額', `+${fmt(b.separateDividendTax)}`],
       ];
 
